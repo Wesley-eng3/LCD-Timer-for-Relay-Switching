@@ -1,0 +1,210 @@
+#include <FastIO.h>
+#include <I2CIO.h>
+#include <LCD.h>
+#include <LiquidCrystal.h>
+#include <LiquidCrystal_I2C.h>
+#include <LiquidCrystal_I2C_ByVac.h>
+
+#include <LiquidCrystal_SI2C.h>
+#include <LiquidCrystal_SR.h>
+#include <LiquidCrystal_SR1W.h>
+#include <LiquidCrystal_SR2W.h>
+#include <LiquidCrystal_SR3W.h>
+#include <SI2CIO.h>
+#include <SoftI2CMaster.h>
+
+#include <FastIO.h>
+#include <I2CIO.h>
+#include <LCD.h>
+#include <LiquidCrystal.h>
+#include <LiquidCrystal_I2C.h>
+#include <LiquidCrystal_I2C_ByVac.h>
+#include <LiquidCrystal_SI2C.h>
+#include <LiquidCrystal_SR.h>
+#include <LiquidCrystal_SR1W.h>
+#include <LiquidCrystal_SR2W.h>
+#include <LiquidCrystal_SR3W.h>
+#include <SI2CIO.h>
+#include <SoftI2CMaster.h>
+
+#include <FastIO.h>
+#include <I2CIO.h>
+#include <LCD.h>
+#include <LiquidCrystal.h>
+#include <LiquidCrystal_I2C.h>
+#include <LiquidCrystal_I2C_ByVac.h>
+#include <LiquidCrystal_SI2C.h>
+#include <LiquidCrystal_SR.h>
+#include <LiquidCrystal_SR1W.h>
+#include <LiquidCrystal_SR2W.h>
+#include <LiquidCrystal_SR3W.h>
+#include <SI2CIO.h>
+#include <SoftI2CMaster.h>
+
+#include <LiquidCrystal_I2C.h>
+
+#include <LiquidCrystal.h>
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#define TONO_ERROR 600
+#define TIME_INTERVAL 1000
+
+LiquidCrystal_I2C lcd(0x27,2,1,0,4,5,6,7,3, POSITIVE); //Initialize the library with the pin numbers to use
+int rele = 7;
+int buzzer = 6;            //Alarm
+int ahoras = 0;            //Variable to display hours on LCD
+int aminutos = 0;          //Variable to display minutes on LCD
+int asegundos = 0;         //Variable to display seconds on LCD
+int segundostotal = 0;     //Total time
+int msg= 0;                //Flag for welcome message
+
+int start = 2;             //Start button
+int empieza = 1024;        //Variable to store start button state
+
+int buth = 3;              //Button for hours
+int butm = 4;              //Button for minutes
+int buts = 5;              //Button for seconds
+
+int varbuth = 0;           //Variable to store hour button state
+int varbutm = 0;           //Variable to store minute button state
+int varbuts = 0;           //Variable to store second button state
+
+//------------------------------------
+// PLAY TONE
+//------------------------------------
+void sonarTono(int tono, int duracion)
+{
+  tone(buzzer, tono, duracion);
+  delay(duracion);
+}
+
+void setup()
+{
+   lcd.begin(16, 2);         // Set the number of columns and rows of the LCD.
+
+   pinMode(buzzer, OUTPUT);  //Alarm pin --> Output
+   pinMode(rele, OUTPUT);
+   pinMode(buth, INPUT);     //Hour button pin --> Input
+   pinMode(butm, INPUT);     //Minute button pin --> Input
+   pinMode(buts, INPUT);     //Second button pin --> Input
+   pinMode(start, INPUT);    //Start button pin --> Input
+
+   msg = 0;                  //Welcome message flag
+   empieza = 1024;           //Start flag
+
+   varbuth = 1;              //Hour flag
+   varbutm = 1;              //Minute flag
+   varbuts = 1;              //Second flag
+
+   Serial.begin(9600);
+}
+
+void loop()
+{
+   if(msg == 0)             //Display welcome message only once
+   {
+     lcd.setCursor(1,0);
+     lcd.print("Multitec Games");
+     lcd.setCursor(5,1);
+     lcd.print("Manaus");
+     delay(2500);
+     msg = 1;
+     lcd.clear();
+   }
+
+   //-------------------------------------------------------------------------------------------------
+   // READ BUTTONS AND SET TIME, DOES NOT EXIT THE LOOP UNTIL START BUTTON IS PRESSED
+   //-------------------------------------------------------------------------------------------------
+
+   do
+   {
+     varbuth = digitalRead(buth);   //Read hour button
+     varbutm = digitalRead(butm);   //Read minute button
+     varbuts = digitalRead(buts);   //Read second button
+
+     if(varbuth > 0)                //If button is pressed, increment hour
+     {
+      ahoras = ahoras + 1 ;
+      delay(250);
+     }
+
+      if(varbutm > 0)              //If button is pressed, increment minute
+     {
+       aminutos = aminutos + 1;
+       if(aminutos == 60) aminutos = 0;
+       delay(250);
+     }
+
+      if(varbuts > 0)              //If button is pressed, increment second
+     {
+       asegundos = asegundos + 1;
+       if(asegundos == 60) asegundos = 0;
+       delay(250);
+     }
+
+     lcd.setCursor(0,0);
+     lcd.print("Set the time");     //Show message and the HH:MM:SS we are adjusting
+
+     lcd.setCursor(4,1);
+
+     if (ahoras < 10) lcd.print("0");
+     lcd.print(ahoras);
+     lcd.print(":");
+
+     if (aminutos < 10) lcd.print("0");
+     lcd.print(aminutos);
+
+     lcd.print(":");
+     if (asegundos < 10) lcd.print("0");
+     lcd.print(asegundos);
+
+   } while(digitalRead(start) == 0);  // Repeat time setting menu until start button is pressed.
+
+   segundostotal = asegundos + (aminutos * 60) + (ahoras * 60 * 60);  //Convert time to total seconds
+
+   //-------------------------------------------------------------------------------------------------
+   // AFTER PRESSING START BUTTON AND ACCUMULATING TIME, ENTER THE NEXT WHILE LOOP
+   // AND IT ENDS ONLY WHEN TIME IS UP.
+   //-------------------------------------------------------------------------------------------------
+
+   while (segundostotal > 0)
+   {
+     digitalWrite(rele, HIGH);
+     delay (1000);              //Count down in 1-second intervals
+     segundostotal--;
+
+     ahoras = ((segundostotal / 60)/ 60);   //Convert seconds to hours
+     aminutos = (segundostotal / 60) % 60;  //Convert seconds to minutes
+     asegundos = segundostotal % 60;        //Convert seconds to seconds group
+
+     lcd.setCursor(0,0);
+     lcd.print("Time remaining");           //Show remaining time message
+
+     lcd.setCursor(4,1);
+     if (ahoras < 10) lcd.print("0");
+     lcd.print(ahoras);
+     lcd.print(":");
+
+     if (aminutos < 10) lcd.print("0");
+     lcd.print(aminutos);
+
+     lcd.print(":");
+     if (asegundos < 10) lcd.print("0");
+     lcd.print(asegundos);
+
+     if (segundostotal == 0)              //If time is up
+     {
+         lcd.clear();
+         lcd.setCursor(5,0);
+         lcd.print("Time");
+         lcd.setCursor(3,1);
+         lcd.print("Completed");
+         delay(2000);
+         lcd.clear();
+
+         sonarTono(TONO_ERROR, TIME_INTERVAL);
+         digitalWrite(rele, LOW);
+     }
+   }
+}
