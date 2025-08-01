@@ -11,12 +11,15 @@ Schematic
 <img width="1601" height="954" alt="Schematic" src="https://github.com/user-attachments/assets/1cdfc972-a2f7-4d8b-b45c-c2cd67d8bcff" />
 
 Eagle Tool view
+
 <img width="937" height="862" alt="Eagle" src="https://github.com/user-attachments/assets/cb6dcc92-21ab-468d-9597-1d8a737f8ade" />
 
 PCB Top Layer
+
 <img width="756" height="607" alt="Top" src="https://github.com/user-attachments/assets/faaca3fe-13f9-492a-8d8e-b1731787465d" />
 
 PCB Bottom Layer
+
 <img width="757" height="607" alt="Bottom" src="https://github.com/user-attachments/assets/5dc021c4-f684-42a7-9f2e-ddaa70fd1188" />
 
 
